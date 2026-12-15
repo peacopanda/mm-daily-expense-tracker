@@ -575,11 +575,11 @@
             font-size: 1.05rem;
         }
 
-        /* Main Container */
+        /* Main Container (with extra bottom padding for AdMob Banner safety) */
         .container {
             max-width: 820px;
             margin: 20px auto;
-            padding: 0 15px 45px 15px;
+            padding: 0 15px 95px 15px;
         }
 
         .section {
@@ -1145,7 +1145,7 @@
             box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         }
 
-        /* Currency Converter & 100k Special Box */
+        /* Currency Converter & 100k Special Box + On/Off Toggle Switch */
         .rate-settings {
             background: #f8fafc;
             padding: 12px;
@@ -1160,12 +1160,91 @@
             border-radius: 10px;
             padding: 15px;
             margin-bottom: 20px;
+            transition: all 0.2s ease;
+        }
+
+        .hundred-k-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
         }
 
         .hundred-k-box h3 {
             color: #92400e;
-            font-size: 1.05rem;
-            margin-bottom: 10px;
+            font-size: 1.02rem;
+            margin-bottom: 0;
+        }
+
+        .hundred-k-body {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed #fcd34d;
+        }
+
+        .hundred-k-body.collapsed {
+            display: none;
+        }
+
+        .hundred-k-toggle-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            flex-shrink: 0;
+        }
+
+        .hundred-k-state-lbl {
+            font-size: 0.76rem;
+            font-weight: 900;
+            color: #92400e;
+            background: #fef3c7;
+            padding: 2px 7px;
+            border-radius: 999px;
+            border: 1px solid #fcd34d;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 46px;
+            height: 26px;
+            margin-bottom: 0;
+            cursor: pointer;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            inset: 0;
+            background-color: #cbd5e1;
+            border-radius: 999px;
+            transition: 0.25s;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: #ffffff;
+            border-radius: 50%;
+            transition: 0.25s;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+        }
+
+        .toggle-switch input:checked + .toggle-slider {
+            background-color: #f59e0b;
+        }
+
+        .toggle-switch input:checked + .toggle-slider:before {
+            transform: translateX(20px);
         }
 
         .hundred-k-result {
@@ -1625,23 +1704,36 @@
                 <button type="button" class="joke-next-btn" onclick="cycleJokeMessage('currency')">↻ နောက်တစ်ခု</button>
             </div>
 
+            <!-- 100,000 MMK Special Rate Box with On/Off Toggle Switch -->
             <div class="hundred-k-box">
-                <h3 id="hundred-k-heading">🇲🇲 မြန်မာငွေ 100,000 ပေါက်ဈေး တွက်ချက်ရန်</h3>
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label id="lbl-100k-rate">100,000 MMK ကို ပေါက်ဈေး (THB ဘတ်)</label>
-                        <input type="number" id="rate-100k-thb" value="750" step="any" oninput="sync100kToThbRate(); calculate100kCustom();">
-                    </div>
-                    <div class="form-group">
-                        <label id="lbl-100k-mmk">တွက်ချက်လိုသော မြန်မာငွေ (MMK)</label>
-                        <input type="number" id="input-100k-mmk" value="100000" step="any" oninput="calculate100kCustom()">
-                    </div>
-                    <div class="form-group full">
-                        <label id="lbl-100k-thb">သို့မဟုတ် လဲလိုသော ထိုင်းဘတ် ပမာဏ (THB)</label>
-                        <input type="number" id="input-100k-thb" placeholder="ဘတ်ပမာဏ ရိုက်ထည့်ပါ (ရွေးချယ်စရာ)" step="any" oninput="calculateFromThbTo100kMmk()">
+                <div class="hundred-k-header">
+                    <h3 id="hundred-k-heading">🇲🇲 မြန်မာငွေ 100,000 ပေါက်ဈေး တွက်ချက်ရန်</h3>
+                    <div class="hundred-k-toggle-wrap">
+                        <span class="hundred-k-state-lbl" id="hundred-k-state-lbl">ON</span>
+                        <label class="toggle-switch" title="On / Off">
+                            <input type="checkbox" id="toggle-100k-box" checked onchange="toggle100kBox()">
+                            <span class="toggle-slider"></span>
+                        </label>
                     </div>
                 </div>
-                <div class="hundred-k-result" id="hundred-k-output"></div>
+
+                <div class="hundred-k-body" id="hundred-k-body">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label id="lbl-100k-rate">100,000 MMK ကို ပေါက်ဈေး (THB ဘတ်)</label>
+                            <input type="number" id="rate-100k-thb" value="750" step="any" oninput="sync100kToThbRate(); calculate100kCustom();">
+                        </div>
+                        <div class="form-group">
+                            <label id="lbl-100k-mmk">တွက်ချက်လိုသော မြန်မာငွေ (MMK)</label>
+                            <input type="number" id="input-100k-mmk" value="100000" step="any" oninput="calculate100kCustom()">
+                        </div>
+                        <div class="form-group full">
+                            <label id="lbl-100k-thb">သို့မဟုတ် လဲလိုသော ထိုင်းဘတ် ပမာဏ (THB)</label>
+                            <input type="number" id="input-100k-thb" placeholder="ဘတ်ပမာဏ ရိုက်ထည့်ပါ (ရွေးချယ်စရာ)" step="any" oninput="calculateFromThbTo100kMmk()">
+                        </div>
+                    </div>
+                    <div class="hundred-k-result" id="hundred-k-output"></div>
+                </div>
             </div>
 
             <div class="rate-settings">
@@ -1812,6 +1904,7 @@
     let currentFontScale = localStorage.getItem('dailyTrackerFontScale') || "1";
     let currentFontFamily = localStorage.getItem('dailyTrackerFontFamily') || "'Padauk', sans-serif";
     let isJokeModeOn = localStorage.getItem('dailyTrackerJokeMode') === 'true';
+    let is100kBoxOpen = localStorage.getItem('dailyTracker100kOpen') !== 'false';
 
     const JOKE_LINES = {
         expenseSaved: [
@@ -1941,6 +2034,28 @@
         }
     }
 
+    // ==========================================
+    // 100,000 MMK Calculator Box On/Off Toggle
+    // ==========================================
+    function apply100kBoxState() {
+        const checkbox = document.getElementById('toggle-100k-box');
+        const body = document.getElementById('hundred-k-body');
+        const stateLbl = document.getElementById('hundred-k-state-lbl');
+        if (checkbox) checkbox.checked = is100kBoxOpen;
+        if (body) body.classList.toggle('collapsed', !is100kBoxOpen);
+        if (stateLbl) stateLbl.innerText = is100kBoxOpen ? 'ON' : 'OFF';
+    }
+
+    function toggle100kBox() {
+        const checkbox = document.getElementById('toggle-100k-box');
+        is100kBoxOpen = checkbox ? checkbox.checked : !is100kBoxOpen;
+        localStorage.setItem('dailyTracker100kOpen', String(is100kBoxOpen));
+        apply100kBoxState();
+        if (is100kBoxOpen) {
+            calculate100kCustom();
+        }
+    }
+
     const I18N = {
         MM: {
             htmlLang: "my",
@@ -2047,7 +2162,7 @@
             drawerDaily: "💸 รายวัน",
             drawerMonthly: "📅 รายเดือน",
             drawerCurrency: "💱 อัตราแลกเปลี่ยน",
-            drawerIncome: "💰 ဝင်ငွေ သတ်မှတ်ရန်",
+            drawerIncome: "💰 ตั้งค่ารายรับ",
             drawerJoke: "โหมดตลก (Joke)",
             drawerFont: "🔤 Font Setting",
             aboutHeading: "ℹ️ ငွေစာရင်း (MM Daily Expense Tracker) အကြောင်း",
@@ -2105,7 +2220,7 @@
             lblConvAmt: "จำนวนเงิน (Amount)",
             lblConvFrom: "สกุลเงินต้นทาง",
             backToLedger: "← กลับไปบัญชีเงิน",
-            incomeSubpageTitle: "💰 รายรับ",
+            incomeSubpageTitle: "💰 ตั้งค่ารายรับ",
             incomeFormTitle: "บันทึกรายรับ",
             lblIncAmt: "จำนวนรายรับ",
             phIncAmt: "กรอกจำนวนรายรับ",
@@ -2141,7 +2256,7 @@
             drawerDaily: "💸 Daily",
             drawerMonthly: "📅 Monthly",
             drawerCurrency: "💱 Currency Rate",
-            drawerIncome: "💰 ဝင်ငွေ သတ်မှတ်ရန်",
+            drawerIncome: "💰 Set Income",
             drawerJoke: "Joke Mode",
             drawerFont: "🔤 Font Setting",
             aboutHeading: "ℹ️ ငွေစာရင်း (MM Daily Expense Tracker) အကြောင်း",
@@ -2199,7 +2314,7 @@
             lblConvAmt: "Amount",
             lblConvFrom: "From Currency",
             backToLedger: "← Back to Ledger",
-            incomeSubpageTitle: "💰 Income",
+            incomeSubpageTitle: "💰 Set Income",
             incomeFormTitle: "Add Income",
             lblIncAmt: "Income Amount",
             phIncAmt: "Enter income amount",
@@ -2555,6 +2670,7 @@
         document.documentElement.style.setProperty('--font-scale', currentFontScale);
         document.documentElement.style.setProperty('--app-font', currentFontFamily);
         updateFontSelectionUI();
+        apply100kBoxState();
         selectPaymentMethod(document.getElementById('expense-payment').value || 'ငွေသား');
 
         syncAllInputsWithState();
