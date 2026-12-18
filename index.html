@@ -734,6 +734,69 @@
             cursor: pointer;
         }
 
+        .quick-add-expense-btn {
+            margin-top: 8px;
+            background: #eff6ff;
+            color: #0369a1;
+            border: 1px solid rgba(2, 132, 199, 0.35);
+            border-radius: 9px;
+            padding: 5px 10px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .profile-hero-card {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #0f766e 100%);
+            color: #ffffff;
+            border-radius: 20px;
+            padding: 20px 18px;
+            margin-bottom: 14px;
+            box-shadow: 0 12px 26px rgba(15, 23, 42, 0.16);
+        }
+
+        .profile-hero-top {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .profile-avatar-lg {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0d9488, #0284c7);
+            color: #ffffff;
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            overflow: hidden;
+            border: 3px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .profile-avatar-lg img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .profile-stat-box {
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            padding: 10px 8px;
+            text-align: center;
+        }
+
         /* Joke Banner */
         .joke-mode-banner {
             display: none;
@@ -1493,6 +1556,10 @@
         }
 
         /* Fixed Bottom Menu Tabs */
+        :root {
+            --banner-ad-height: 56px;
+        }
+
         .bottom-menu-bar {
             position: fixed;
             bottom: 0;
@@ -1504,9 +1571,29 @@
             display: grid;
             grid-template-columns: repeat(5, 1fr);
             gap: 4px;
-            padding: 6px 8px 10px 8px;
+            padding: 6px 8px calc(10px + env(safe-area-inset-bottom, 0px)) 8px;
             z-index: 300;
             box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
+            transform: translateY(0);
+            transition: transform 0.22s ease;
+            will-change: transform;
+        }
+
+        body.has-banner-ad .bottom-menu-bar {
+            transform: translateY(calc(-1 * var(--banner-ad-height)));
+        }
+
+        body.has-banner-ad {
+            padding-bottom: calc(92px + var(--banner-ad-height) + env(safe-area-inset-bottom, 0px));
+        }
+
+        .date-all-btn {
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .live-marquee-item {
+            white-space: nowrap;
         }
 
         .bottom-tab-btn {
@@ -1583,16 +1670,20 @@
         <div class="drawer-links">
 
             <!-- Profile & Firebase Cloud Sync Trigger Card -->
-            <div class="drawer-profile-card" onclick="openAuthModal()">
+            <div class="drawer-profile-card" onclick="selectFromDrawer('profile-page')">
                 <div style="display:flex; align-items:center; gap:10px; min-width:0;">
                     <div class="profile-avatar-circle" id="drawer-profile-avatar">👤</div>
                     <div style="min-width:0;">
-                        <div id="drawer-profile-name" style="font-size:0.9rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Account Sign In</div>
-                        <div id="drawer-profile-sub" style="font-size:0.74rem; color:#94a3b8;">Google / Phone / Email Sync</div>
+                        <div id="drawer-profile-name" style="font-size:0.9rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Profile</div>
+                        <div id="drawer-profile-sub" style="font-size:0.74rem; color:#94a3b8;">Account Sign In & Sync</div>
                     </div>
                 </div>
                 <span style="background:rgba(255,255,255,0.14); padding:4px 9px; border-radius:999px; font-size:0.72rem; font-weight:700;" id="drawer-sync-pill">Guest</span>
             </div>
+
+            <button type="button" class="setting-sub-item" data-tab="profile-page" onclick="selectFromDrawer('profile-page')">
+                <span id="drawer-lbl-profile">👤 Profile</span><span>›</span>
+            </button>
 
             <!-- Compact Base Currency Pill Selector -->
             <div class="compact-country-bar" onclick="event.stopPropagation()">
@@ -1771,13 +1862,14 @@
 
         <div class="summary-duo-grid">
             <div class="mini-stat-card income-card">
-                <div class="mini-stat-title" id="ledger-income-label">💰 စုစုပေါင်း ဝင်ငွေ</div>
+                <div class="mini-stat-title" id="ledger-income-label">💰 ဝင်ငွေ</div>
                 <div class="mini-stat-value" id="ledger-income-only">0 THB</div>
                 <button type="button" class="quick-add-income-btn" id="btn-quick-income" onclick="switchTab('income')">+ ဝင်ငွေထည့်ရန်</button>
             </div>
             <div class="mini-stat-card expense-card">
-                <div class="mini-stat-title" id="ledger-expense-label">💸 စုစုပေါင်း ထွက်ငွေ</div>
+                <div class="mini-stat-title" id="ledger-expense-label">💸 ထွက်ငွေ</div>
                 <div class="mini-stat-value" id="ledger-expense-only">0 THB</div>
+                <button type="button" class="quick-add-expense-btn" id="btn-quick-expense" onclick="switchTab('daily')">+ အသုံးစရိတ်ထည့်ရန်</button>
             </div>
         </div>
 
@@ -1800,6 +1892,18 @@
                 <span class="date-to-lbl">ထိ</span>
                 <button class="btn-sm date-all-btn" style="background:#64748b;" onclick="clearLedgerDateRange()">အားလုံး</button>
             </div>
+        </div>
+
+        <!-- မှတ်သားထားသော ဝင်ငွေစာရင်းများ (ငွေစာရင်း Tab ထဲတွင်သာ ပြရန်) -->
+        <div class="card" id="ledger-income-records-card">
+            <div class="section-heading">
+                <span id="income-list-title">💵 မှတ်သားထားသော ဝင်ငွေစာရင်းများ</span>
+            </div>
+            <div class="total-strip">
+                <h3 id="income-total-heading">စုစုပေါင်း ဝင်ငွေ</h3>
+                <div class="total-grid" id="income-totals"><div class="total-item">0 THB</div></div>
+            </div>
+            <div class="tx-list" id="income-list"></div>
         </div>
 
         <!-- Copy / Paste Backup & Restore (No file permission needed) -->
@@ -2088,17 +2192,6 @@
             <button class="btn btn-success" id="income-save-btn" onclick="saveIncome()">ဝင်ငွေ စာရင်းသွင်းမည်</button>
             <button class="btn btn-cancel" id="income-cancel-btn" onclick="resetIncomeForm()">မပြင်တော့ပါ (Cancel)</button>
         </div>
-
-        <div class="card">
-            <div class="section-heading">
-                <span id="income-list-title">💵 မှတ်သားထားသော ဝင်ငွေစာရင်းများ</span>
-            </div>
-            <div class="total-strip">
-                <h3 id="income-total-heading">စုစုပေါင်း ဝင်ငွေ</h3>
-                <div class="total-grid" id="income-totals"><div class="total-item">0 THB</div></div>
-            </div>
-            <div class="tx-list" id="income-list"></div>
-        </div>
     </div>
 
     <!-- ၇။ Font Setting -->
@@ -2145,7 +2238,112 @@
             <p id="about-box-desc" style="color:var(--text-muted); font-size:0.92rem;">
                 နေ့စဉ် ဝင်ငွေ၊ ထွက်ငွေနှင့် လက်ကျန်ငွေများကို လွယ်ကူစွာ မှတ်သားတွက်ချက်နိုင်ပြီး ငွေသား၊ Mobile Banking၊ ဘဏ်အကောင့်၊ Card / အခြား ပေးချေမှုနည်းလမ်းများနှင့် THB / MMK / SGD / MYR / USD ငွေလဲနှုန်းများကိုပါ တစ်နေရာတည်း ကြည့်ရှုနိုင်သော App ဖြစ်ပါသည်။
             </p>
-</div>
+        </div>
+    </div>
+
+    <!-- ၉။ Facebook-style Dedicated Profile Page -->
+    <div id="profile-page" class="section">
+        <div class="card" style="padding:0; overflow:hidden;">
+            <div style="padding:12px 16px; border-bottom:1px solid var(--border-subtle); display:flex; align-items:center; justify-content:space-between;">
+                <button class="back-pill" onclick="switchTab('ledger')">← ငွေစာရင်းသို့</button>
+                <strong>👤 Profile</strong>
+                <span></span>
+            </div>
+
+            <div class="profile-hero-card" style="border-radius:0; margin-bottom:0;">
+                <div class="profile-hero-top">
+                    <div class="profile-avatar-lg" id="page-profile-avatar">👤</div>
+                    <div style="min-width:0; flex:1;">
+                        <div id="page-profile-name" style="font-size:1.18rem; font-weight:700;">Guest User</div>
+                        <div id="page-profile-contact" style="font-size:0.82rem; color:#cbd5e1; margin-top:2px;">Sign in to sync across devices</div>
+                        <div style="margin-top:6px;">
+                            <span id="page-profile-badge" style="background:rgba(255,255,255,0.16); padding:3px 10px; border-radius:999px; font-size:0.72rem; font-weight:700;">Guest Mode</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-stats-grid">
+                    <div class="profile-stat-box">
+                        <div style="font-size:0.72rem; color:#cbd5e1;">ဝင်ငွေ</div>
+                        <div id="profile-stat-income" style="font-size:1rem; font-weight:700;">0</div>
+                    </div>
+                    <div class="profile-stat-box">
+                        <div style="font-size:0.72rem; color:#cbd5e1;">ထွက်ငွေ</div>
+                        <div id="profile-stat-expense" style="font-size:1rem; font-weight:700;">0</div>
+                    </div>
+                    <div class="profile-stat-box">
+                        <div style="font-size:0.72rem; color:#cbd5e1;">Sync</div>
+                        <div id="profile-stat-sync" style="font-size:1rem; font-weight:700;">Local</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="padding:18px;">
+                <!-- Logged-In Panel on Profile Page -->
+                <div id="page-auth-logged-in" style="display:none;">
+                    <div style="background:#f0fdf9; border:1px solid rgba(13,148,136,0.3); border-radius:14px; padding:12px;">
+                        <div style="font-size:0.8rem; color:#0f766e; font-weight:700;">✅ Firebase Cloud Connected</div>
+                        <div id="page-user-identity" style="font-size:0.94rem; font-weight:700; margin-top:4px; word-break:break-all;"></div>
+                    </div>
+                    <div class="backup-actions" style="margin-top:12px;">
+                        <button type="button" class="btn-backup" onclick="manualPushCloud()">↑ Push to Cloud</button>
+                        <button type="button" class="btn-restore" onclick="manualPullCloud(false)">↓ Pull from Cloud</button>
+                    </div>
+                    <button type="button" class="btn btn-delete" style="margin-top:10px;" onclick="firebaseSignOutUser()">🚪 Sign Out</button>
+                </div>
+
+                <!-- Guest Sign-In / Sign-Up Panel on Profile Page -->
+                <div id="page-auth-guest">
+                    <div class="section-heading" style="margin-bottom:10px;">
+                        <span>🔐 Account Sign In / Sign Up</span>
+                    </div>
+                    <div class="auth-method-tabs">
+                        <button type="button" class="auth-tab-pill active" data-page-auth-tab="google" onclick="switchPageAuthMethod('google')">Google</button>
+                        <button type="button" class="auth-tab-pill" data-page-auth-tab="phone" onclick="switchPageAuthMethod('phone')">Phone</button>
+                        <button type="button" class="auth-tab-pill" data-page-auth-tab="email" onclick="switchPageAuthMethod('email')">Email</button>
+                    </div>
+
+                    <div id="page-auth-pane-google">
+                        <p style="font-size:0.84rem; color:#64748b; margin-bottom:12px;">Google Account ဖြင့် တစ်ချက်နှိပ်ရုံဖြင့် စာရင်းများကို Cloud တွင် သိမ်းဆည်းပါ။</p>
+                        <button type="button" class="btn-google-signin" onclick="firebaseGoogleSignIn()">
+                            <span>🔵</span><span>Continue with Google</span>
+                        </button>
+                    </div>
+
+                    <div id="page-auth-pane-phone" style="display:none;">
+                        <div class="form-group">
+                            <label>ဖုန်းနံပါတ် (Country code ပါထည့်ပါ)</label>
+                            <input type="tel" id="page-auth-phone-input" placeholder="+959xxxxxxxxx သို့မဟုတ် +66xxxxxxxxx">
+                        </div>
+                        <div id="page-recaptcha-container" style="margin-top:8px;"></div>
+                        <button type="button" class="btn btn-accent-theme" onclick="firebaseSendPhoneOtpPage()">📲 OTP ကုဒ်ပို့မည်</button>
+
+                        <div id="page-otp-verify-group" style="display:none; margin-top:10px;">
+                            <div class="form-group">
+                                <label>SMS မှရသော 6-digit OTP ကုဒ်</label>
+                                <input type="number" id="page-auth-otp-code" placeholder="123456">
+                            </div>
+                            <button type="button" class="btn btn-success" onclick="firebaseVerifyPhoneOtpPage()">✅ အတည်ပြုပြီး ဝင်မည်</button>
+                        </div>
+                    </div>
+
+                    <div id="page-auth-pane-email" style="display:none;">
+                        <div class="form-group" style="margin-bottom:8px;">
+                            <label>Email</label>
+                            <input type="email" id="page-auth-email-input" placeholder="name@example.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Password (အနည်းဆုံး ၆ လုံး)</label>
+                            <input type="password" id="page-auth-pass-input" placeholder="••••••">
+                        </div>
+                        <div class="backup-actions" style="margin-top:12px;">
+                            <button type="button" class="btn-backup" onclick="firebaseEmailLoginPage()">🔐 Login</button>
+                            <button type="button" class="btn-restore" onclick="firebaseEmailRegisterPage()">✨ Sign Up</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
 </div>
@@ -2422,8 +2620,10 @@
             drawerReset: "🗑️ Clear Data / Reset",
             aboutHeading: "ℹ️ ငွေစာရင်း (MM Daily Expense Tracker) အကြောင်း",
             aboutTapHint: "အသေးစိတ် ကြည့်ရှုရန် နှိပ်ပါ",
-            ledgerIncomeLabel: "💰 စုစုပေါင်း ဝင်ငွေ",
-            ledgerExpenseLabel: "💸 စုစုပေါင်း ထွက်ငွေ",
+            ledgerIncomeLabel: "💰 ဝင်ငွေ",
+            ledgerExpenseLabel: "💸 ထွက်ငွေ",
+            btnQuickExpense: "+ အသုံးစရိတ်ထည့်ရန်",
+            drawerProfile: "👤 Profile",
             btnQuickIncome: "+ ဝင်ငွေထည့်ရန်",
             ledgerFilterHeading: "📅 ရက်စွဲအလိုက် ထွက်ငွေစစ်ရန်",
             dateFrom: "မှ",
@@ -2494,8 +2694,10 @@
             drawerReset: "🗑️ Clear Data / Reset",
             aboutHeading: "ℹ️ ငွေစာရင်း (MM Daily Expense Tracker) အကြောင်း",
             aboutTapHint: "แตะเพื่อดูรายละเอียด",
-            ledgerIncomeLabel: "💰 รายรับทั้งหมด",
-            ledgerExpenseLabel: "💸 รายจ่ายทั้งหมด",
+            ledgerIncomeLabel: "💰 รายรับ",
+            ledgerExpenseLabel: "💸 รายจ่าย",
+            btnQuickExpense: "+ เพิ่มรายจ่าย",
+            drawerProfile: "👤 Profile",
             btnQuickIncome: "+ เพิ่มรายรับ",
             ledgerFilterHeading: "📅 กรองรายจ่ายตามช่วงวันที่",
             dateFrom: "จาก",
@@ -2566,8 +2768,10 @@
             drawerReset: "🗑️ Clear Data / Reset",
             aboutHeading: "ℹ️ About MM Daily Expense Tracker",
             aboutTapHint: "Tap to view details",
-            ledgerIncomeLabel: "💰 Total Income",
-            ledgerExpenseLabel: "💸 Total Expenses",
+            ledgerIncomeLabel: "💰 Income",
+            ledgerExpenseLabel: "💸 Expenses",
+            btnQuickExpense: "+ Add Expense",
+            drawerProfile: "👤 Profile",
             btnQuickIncome: "+ Add Income",
             ledgerFilterHeading: "📅 Filter Expenses by Date",
             dateFrom: "From",
@@ -2743,6 +2947,10 @@
         document.getElementById('ledger-income-label').innerText = t.ledgerIncomeLabel;
         document.getElementById('ledger-expense-label').innerText = t.ledgerExpenseLabel;
         document.getElementById('btn-quick-income').innerText = t.btnQuickIncome;
+        const quickExpBtn = document.getElementById('btn-quick-expense');
+        if (quickExpBtn) quickExpBtn.innerText = t.btnQuickExpense;
+        const drawerProfLbl = document.getElementById('drawer-lbl-profile');
+        if (drawerProfLbl) drawerProfLbl.innerText = t.drawerProfile;
         document.getElementById('ledger-filter-heading').innerText = t.ledgerFilterHeading;
         document.querySelectorAll('.date-from-lbl').forEach(el => el.innerText = t.dateFrom);
         document.querySelectorAll('.date-to-lbl').forEach(el => el.innerText = t.dateTo);
@@ -3192,7 +3400,8 @@
             currency: 'theme-currency',
             income: 'theme-ledger',
             'font-settings': 'theme-monthly',
-            'about-page': 'theme-daily'
+            'about-page': 'theme-daily',
+            'profile-page': 'theme-ledger'
         };
         document.body.className = themeMap[tabId] || 'theme-ledger';
     }
@@ -3381,6 +3590,11 @@
         const sign = balanceBase > 0 ? '+' : '';
         balEl.innerText = `${sign}${balanceBase.toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec })} ${baseCurr}`;
         balEl.className = `hero-bal-amount ${balanceBase >= 0 ? 'bal-pos' : 'bal-neg'}`;
+
+        const pInc = document.getElementById('profile-stat-income');
+        const pExp = document.getElementById('profile-stat-expense');
+        if (pInc) pInc.innerText = String(incomes.length);
+        if (pExp) pExp.innerText = String(expenses.length);
 
         updateJokeModeUI(balanceBase);
     }
@@ -3777,6 +3991,44 @@
             `;
         }).join('');
     }
+
+    /* WebView Banner Ad Bridge: keep bottom tabs at bottom:0 when no ad, lift smoothly only when ad is visible */
+    (function initBannerAdBridge() {
+        const params = new URLSearchParams(window.location.search);
+        const paramState = params.get('ad') || params.get('banner');
+        const paramHeight = parseInt(params.get('adHeight') || '', 10);
+
+        window.setBannerAdHeight = function(px) {
+            const h = Number(px);
+            if (!isNaN(h) && h >= 0 && h <= 160) {
+                document.documentElement.style.setProperty('--banner-ad-height', h + 'px');
+            }
+        };
+
+        window.setBannerAdVisible = function(isVisible, heightPx) {
+            if (typeof heightPx !== 'undefined') {
+                window.setBannerAdHeight(heightPx);
+            }
+            document.body.classList.toggle('has-banner-ad', Boolean(isVisible));
+        };
+
+        if (paramHeight > 0) {
+            window.setBannerAdHeight(paramHeight);
+        }
+        if (paramState === '1' || paramState === 'true' || paramState === 'visible' || paramState === 'shown') {
+            window.setBannerAdVisible(true);
+        } else if (paramState === '0' || paramState === 'false' || paramState === 'hidden') {
+            window.setBannerAdVisible(false);
+        }
+
+        window.addEventListener('message', function(event) {
+            const data = event && event.data;
+            if (!data || typeof data !== 'object') return;
+            if (data.type === 'ADMOB_BANNER_STATE' || data.type === 'BANNER_AD_STATE') {
+                window.setBannerAdVisible(Boolean(data.visible), data.height);
+            }
+        });
+    })();
 </script>
 
 <!-- Firebase Auth (Google / Phone OTP / Email & Password) + Cloud Firestore Sync -->
@@ -3888,6 +4140,64 @@
     }
   };
 
+  window.switchPageAuthMethod = function(method) {
+    document.querySelectorAll('[data-page-auth-tab]').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-page-auth-tab') === method);
+    });
+    ['google', 'phone', 'email'].forEach(m => {
+      const pane = document.getElementById('page-auth-pane-' + m);
+      if (pane) pane.style.display = m === method ? 'block' : 'none';
+    });
+  };
+
+  window.firebaseSendPhoneOtpPage = async function() {
+    const phoneNum = document.getElementById('page-auth-phone-input').value.trim();
+    if (!phoneNum.startsWith('+')) {
+      alert('Country code ထည့်ပါ (ဥပမာ +959... သို့မဟုတ် +66...)');
+      return;
+    }
+    try {
+      if (!window.pageRecaptchaVerifier) {
+        window.pageRecaptchaVerifier = new RecaptchaVerifier(auth, 'page-recaptcha-container', { size: 'invisible' });
+      }
+      phoneConfirmationResult = await signInWithPhoneNumber(auth, phoneNum, window.pageRecaptchaVerifier);
+      document.getElementById('page-otp-verify-group').style.display = 'block';
+      alert('SMS OTP ကုဒ် ပို့လိုက်ပါပြီ။');
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+
+  window.firebaseVerifyPhoneOtpPage = async function() {
+    const code = document.getElementById('page-auth-otp-code').value.trim();
+    if (!phoneConfirmationResult || !code) return;
+    try {
+      await phoneConfirmationResult.confirm(code);
+    } catch (err) {
+      alert('OTP ကုဒ် မှားယွင်းနေပါသည်: ' + err.message);
+    }
+  };
+
+  window.firebaseEmailLoginPage = async function() {
+    const email = document.getElementById('page-auth-email-input').value.trim();
+    const pass = document.getElementById('page-auth-pass-input').value;
+    try {
+      await signInWithEmailAndPassword(auth, email, pass);
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+
+  window.firebaseEmailRegisterPage = async function() {
+    const email = document.getElementById('page-auth-email-input').value.trim();
+    const pass = document.getElementById('page-auth-pass-input').value;
+    try {
+      await createUserWithEmailAndPassword(auth, email, pass);
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+
   window.firebaseSignOutUser = () => signOut(auth);
 
   // Cloud Sync Functions
@@ -3957,6 +4267,37 @@
       avatarEl.innerText = '👤';
       guestPanel.style.display = 'block';
       loggedPanel.style.display = 'none';
+    }
+
+    const pageName = document.getElementById('page-profile-name');
+    const pageContact = document.getElementById('page-profile-contact');
+    const pageBadge = document.getElementById('page-profile-badge');
+    const pageAvatar = document.getElementById('page-profile-avatar');
+    const pageSync = document.getElementById('profile-stat-sync');
+    const pageGuest = document.getElementById('page-auth-guest');
+    const pageLogged = document.getElementById('page-auth-logged-in');
+    const pageIdentity = document.getElementById('page-user-identity');
+
+    if (user) {
+      const displayLabel = user.displayName || user.email || user.phoneNumber || 'User';
+      if (pageName) pageName.innerText = displayLabel;
+      if (pageContact) pageContact.innerText = user.email || user.phoneNumber || 'Cloud Sync Active';
+      if (pageBadge) { pageBadge.innerText = 'Cloud Synced'; pageBadge.style.background = '#059669'; }
+      if (pageSync) pageSync.innerText = 'Cloud';
+      if (pageAvatar) {
+        pageAvatar.innerHTML = user.photoURL ? `<img src="${user.photoURL}" alt="avatar">` : displayLabel.charAt(0).toUpperCase();
+      }
+      if (pageGuest) pageGuest.style.display = 'none';
+      if (pageLogged) pageLogged.style.display = 'block';
+      if (pageIdentity) pageIdentity.innerText = `${user.email || user.phoneNumber || user.uid}`;
+    } else {
+      if (pageName) pageName.innerText = 'Guest User';
+      if (pageContact) pageContact.innerText = 'Sign in to sync across devices';
+      if (pageBadge) { pageBadge.innerText = 'Guest Mode'; pageBadge.style.background = 'rgba(255,255,255,0.16)'; }
+      if (pageSync) pageSync.innerText = 'Local';
+      if (pageAvatar) pageAvatar.innerHTML = '👤';
+      if (pageGuest) pageGuest.style.display = 'block';
+      if (pageLogged) pageLogged.style.display = 'none';
     }
   });
 </script>
