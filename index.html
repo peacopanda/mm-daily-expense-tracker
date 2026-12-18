@@ -1161,7 +1161,7 @@
             color: #be123c;
         }
 
-        /* Backup & Sleek Fintech Currency Design */
+        /* Backup & Restore (Copy & Paste) */
         .backup-actions {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -1169,12 +1169,19 @@
             margin-top: 8px;
         }
 
+        .backup-actions-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
         .btn-backup {
             background: linear-gradient(135deg, #0284c7, #0369a1);
             color: #ffffff;
             border: none;
             border-radius: 11px;
-            padding: 10px;
+            padding: 10px 12px;
             font-size: 0.86rem;
             font-weight: 700;
             cursor: pointer;
@@ -1185,20 +1192,45 @@
             color: #ffffff;
             border: none;
             border-radius: 11px;
-            padding: 10px;
+            padding: 10px 12px;
             font-size: 0.86rem;
             font-weight: 700;
             cursor: pointer;
         }
 
-        #backup-text-modal {
-            display: none;
-            margin-top: 10px;
-            background: #f8fafc;
-            border: 1px solid var(--border-subtle);
-            border-radius: 12px;
-            padding: 10px;
+        .btn-clear-backup {
+            background: #64748b;
+            color: #ffffff;
+            border: none;
+            border-radius: 11px;
+            padding: 10px 14px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: pointer;
         }
+
+        #backup-json-area {
+            width: 100%;
+            min-height: 150px;
+            resize: vertical;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.82rem;
+            line-height: 1.45;
+            background: #f8fafc;
+            border: 1px solid rgba(15, 23, 42, 0.16);
+            border-radius: 12px;
+            padding: 10px 12px;
+        }
+
+        #backup-status {
+            margin-top: 8px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            min-height: 18px;
+        }
+
+        #backup-status.ok { color: #059669; }
+        #backup-status.err { color: #e11d48; }
 
         /* Broker 100k Standalone Box (Default OFF) */
         .hundred-k-box {
@@ -1603,6 +1635,8 @@
         @media (max-width: 520px) {
             .form-grid { grid-template-columns: 1fr; }
             .form-group.full { grid-column: span 1; }
+            .backup-actions-3 { grid-template-columns: 1fr 1fr; }
+            .btn-clear-backup { grid-column: span 2; }
         }
     </style>
 </head>
@@ -1849,23 +1883,22 @@
             </div>
         </div>
 
-        <div class="card">
+        <!-- Copy / Paste Backup & Restore (No file permission needed) -->
+        <div class="card" id="backup-restore-card">
             <div class="section-heading">
-                <span id="backup-heading-text">🛡️ ဒေတာ Backup & Restore</span>
+                <span id="backup-heading-text">🛡️ ဒေတာ Backup & Restore (Copy / Paste)</span>
             </div>
-            <div class="backup-actions">
-                <button type="button" class="btn-backup" id="btn-export-backup" onclick="exportBackupData()">💾 Backup ထုတ်မည်</button>
-                <button type="button" class="btn-restore" id="btn-import-backup" onclick="document.getElementById('restore-file-input').click()">📂 Backup ပြန်ထည့်မည်</button>
-                <input type="file" id="restore-file-input" accept=".json,application/json,text/plain,*/*" style="display:none;" onchange="importBackupData(event)">
+            <div class="backup-actions-3">
+                <button type="button" class="btn-backup" id="btn-export-backup" onclick="copyBackupData()">📋 Copy Backup</button>
+                <button type="button" class="btn-restore" id="btn-import-backup" onclick="restoreBackupData()">📥 Restore Paste</button>
+                <button type="button" class="btn-clear-backup" id="btn-clear-backup" onclick="clearBackupBox()">Clear</button>
             </div>
-            <div id="backup-text-modal">
-                <div style="font-weight:700; font-size:0.86rem;" id="backup-modal-title-text">📋 Backup Data</div>
-                <textarea id="backup-json-output" rows="4" readonly></textarea>
-                <div class="backup-actions">
-                    <button type="button" class="btn-backup" style="background:#059669;" id="btn-copy-backup-text" onclick="copyBackupText()">📋 Copy</button>
-                    <button type="button" class="btn-restore" style="background:#64748b;" id="btn-close-backup-text" onclick="document.getElementById('backup-text-modal').style.display='none'">Close</button>
-                </div>
-            </div>
+            <textarea
+                id="backup-json-area"
+                rows="6"
+                placeholder='Backup နှိပ်ရင် JSON စာသား ဒီမှာပေါ်ပြီး Copy ကူးမယ်။ Note / Telegram မှာ သိမ်းထားနိုင်ပါတယ်။ Restore လုပ်ချင်ရင် သိမ်းထားတဲ့ JSON စာသားကို ဒီထဲ Paste ချပြီး "Restore Paste" နှိပ်ပါ။'
+            ></textarea>
+            <div id="backup-status" class="ok"></div>
         </div>
     </div>
 
@@ -2270,56 +2303,11 @@
 
     /* Country & Base Currency Profiles */
     const COUNTRY_MODES = {
-        TH: {
-            code: "TH",
-            flag: "🇹🇭",
-            name: "Thailand",
-            currency: "THB",
-            decimals: 2,
-            unitMM: "ထိုင်းဘတ်",
-            unitTH: "บาท",
-            unitENG: "THB"
-        },
-        MM: {
-            code: "MM",
-            flag: "🇲🇲",
-            name: "Myanmar",
-            currency: "MMK",
-            decimals: 0,
-            unitMM: "မြန်မာကျပ်",
-            unitTH: "จ๊าต",
-            unitENG: "MMK"
-        },
-        SG: {
-            code: "SG",
-            flag: "🇸🇬",
-            name: "Singapore",
-            currency: "SGD",
-            decimals: 2,
-            unitMM: "စင်ကာပူဒေါ်လာ",
-            unitTH: "ดอลลาร์สิงคโปร์",
-            unitENG: "SGD"
-        },
-        MY: {
-            code: "MY",
-            flag: "🇲🇾",
-            name: "Malaysia",
-            currency: "MYR",
-            decimals: 2,
-            unitMM: "မလေးရှားရင်းဂစ်",
-            unitTH: "ริงกิต",
-            unitENG: "MYR"
-        },
-        US: {
-            code: "US",
-            flag: "🇺🇸",
-            name: "Global / USA",
-            currency: "USD",
-            decimals: 2,
-            unitMM: "အမေရိကန်ဒေါ်လာ",
-            unitTH: "ดอลลาร์สหรัฐ",
-            unitENG: "USD"
-        }
+        TH: { code: "TH", flag: "🇹🇭", name: "Thailand", currency: "THB", decimals: 2, unitMM: "ထိုင်းဘတ်", unitTH: "บาท", unitENG: "THB" },
+        MM: { code: "MM", flag: "🇲🇲", name: "Myanmar", currency: "MMK", decimals: 0, unitMM: "မြန်မာကျပ်", unitTH: "จ๊าต", unitENG: "MMK" },
+        SG: { code: "SG", flag: "🇸🇬", name: "Singapore", currency: "SGD", decimals: 2, unitMM: "စင်ကာပူဒေါ်လာ", unitTH: "ดอลลาร์สิงคโปร์", unitENG: "SGD" },
+        MY: { code: "MY", flag: "🇲🇾", name: "Malaysia", currency: "MYR", decimals: 2, unitMM: "မလေးရှားရင်းဂစ်", unitTH: "ริงกิต", unitENG: "MYR" },
+        US: { code: "US", flag: "🇺🇸", name: "Global / USA", currency: "USD", decimals: 2, unitMM: "အမေရိကန်ဒေါ်လာ", unitTH: "ดอลลาร์สหรัฐ", unitENG: "USD" }
     };
 
     const ALL_CURRENCIES = [
@@ -2346,13 +2334,8 @@
     let currentCountryCode = localStorage.getItem('dailyTrackerCountry') || "TH";
     if (!COUNTRY_MODES[currentCountryCode]) currentCountryCode = "TH";
 
-    function getActiveCountry() {
-        return COUNTRY_MODES[currentCountryCode] || COUNTRY_MODES.TH;
-    }
-
-    function getBaseCurrency() {
-        return getActiveCountry().currency;
-    }
+    function getActiveCountry() { return COUNTRY_MODES[currentCountryCode] || COUNTRY_MODES.TH; }
+    function getBaseCurrency() { return getActiveCountry().currency; }
 
     function toggleCountryPopover(event) {
         event.stopPropagation();
@@ -2571,9 +2554,11 @@
             dateFrom: "မှ",
             dateTo: "ထိ",
             dateAll: "အားလုံး",
-            backupHeading: "🛡️ ဒေတာ Backup & Restore",
-            btnExportBackup: "💾 Backup ထုတ်မည်",
-            btnImportBackup: "📂 Backup ပြန်ထည့်မည်",
+            backupHeading: "🛡️ ဒေတာ Backup & Restore (Copy / Paste)",
+            btnExportBackup: "📋 Copy Backup",
+            btnImportBackup: "📥 Restore Paste",
+            btnClearBackup: "Clear",
+            backupPlaceholder: 'Backup နှိပ်ရင် JSON စာသား ဒီမှာပေါ်ပြီး Copy ကူးမယ်။ Note / Telegram မှာ သိမ်းထားနိုင်ပါတယ်။ Restore လုပ်ချင်ရင် သိမ်းထားတဲ့ JSON စာသားကို ဒီထဲ Paste ချပြီး "Restore Paste" နှိပ်ပါ။',
             formTitle: "💸 နေ့စဉ်အသုံးစရိတ် မှတ်သားရန်",
             phSearch: "ငွေပေးချေမှုနည်းလမ်း၊ Category သို့မဟုတ် အကြောင်းအရာ ရှာရန်...",
             btnSearchSubmit: "ရှာမည်",
@@ -2642,9 +2627,11 @@
             dateFrom: "จาก",
             dateTo: "ถึง",
             dateAll: "ทั้งหมด",
-            backupHeading: "🛡️ สำรองและกู้คืนข้อมูล (Backup)",
-            btnExportBackup: "💾 ส่งออก Backup",
-            btnImportBackup: "📂 นำเข้า Backup",
+            backupHeading: "🛡️ สำรองและกู้คืนข้อมูล (Copy / Paste)",
+            btnExportBackup: "📋 Copy Backup",
+            btnImportBackup: "📥 Restore Paste",
+            btnClearBackup: "Clear",
+            backupPlaceholder: 'กด Copy Backup เพื่อคัดลอก JSON ไปเก็บใน Note/Telegram หรือวาง JSON แล้วกด Restore Paste เพื่อกู้คืนข้อมูล',
             formTitle: "💸 บันทึกรายจ่ายประจำวัน",
             phSearch: "ค้นหาวิธีจ่าย หมวดหมู่ หรือรายละเอียด...",
             btnSearchSubmit: "ค้นหา",
@@ -2713,9 +2700,11 @@
             dateFrom: "From",
             dateTo: "To",
             dateAll: "All",
-            backupHeading: "🛡️ Data Backup & Restore",
-            btnExportBackup: "💾 Export Backup",
-            btnImportBackup: "📂 Restore Backup",
+            backupHeading: "🛡️ Data Backup & Restore (Copy / Paste)",
+            btnExportBackup: "📋 Copy Backup",
+            btnImportBackup: "📥 Restore Paste",
+            btnClearBackup: "Clear",
+            backupPlaceholder: 'Tap Copy Backup to copy JSON text and save it in Note/Telegram. To restore, paste your JSON here and tap Restore Paste.',
             formTitle: "💸 Record Daily Expense",
             phSearch: "Search payment, category, or description...",
             btnSearchSubmit: "Search",
@@ -2895,6 +2884,10 @@
         document.getElementById('backup-heading-text').innerText = t.backupHeading;
         document.getElementById('btn-export-backup').innerText = t.btnExportBackup;
         document.getElementById('btn-import-backup').innerText = t.btnImportBackup;
+        const clearBackupBtn = document.getElementById('btn-clear-backup');
+        if (clearBackupBtn) clearBackupBtn.innerText = t.btnClearBackup;
+        const backupArea = document.getElementById('backup-json-area');
+        if (backupArea) backupArea.placeholder = t.backupPlaceholder;
 
         if (!document.getElementById('edit-id').value) {
             document.getElementById('form-title').innerText = t.formTitle;
@@ -3013,7 +3006,7 @@
         updateCustomMmkRate(rateVal);
     }
 
-    /* Live Global Market Exchange Rate Fetcher (Keeps dedicated MMK Bank/Market rate intact) */
+    /* Live Global Market Exchange Rate Fetcher */
     async function fetchLiveGlobalRates() {
         const btn = document.getElementById('btn-sync-global');
         const statusEl = document.getElementById('global-rate-status');
@@ -3172,9 +3165,18 @@
         alert(currentLang === 'ENG' ? 'All data cleared and reset!' : 'စာရင်းအားလုံးကို ရှင်းလင်း Reset လုပ်ပြီးပါပြီ။');
     }
 
-    async function exportBackupData() {
-        const backupObj = {
+    /* ===== Copy / Paste Backup & Restore (No Storage Permission Needed) ===== */
+    function setBackupStatus(msg, isError = false) {
+        const el = document.getElementById('backup-status');
+        if (!el) return;
+        el.textContent = msg;
+        el.className = isError ? 'err' : 'ok';
+    }
+
+    function buildBackupPayload() {
+        return {
             app: "MM Daily Expense Tracker",
+            version: 1,
             creator: CREATOR_NAME,
             contact: CONTACT_EMAIL,
             line: CONTACT_LINE_ID,
@@ -3187,88 +3189,129 @@
             globalPerUsd,
             customUsdToMmk
         };
-        const jsonStr = JSON.stringify(backupObj, null, 2);
-        const now = new Date();
-        const fileName = `daily-tracker-backup-${String(now.getDate()).padStart(2,'0')}-${String(now.getMonth()+1).padStart(2,'0')}-${now.getFullYear()}.json`;
+    }
 
-        if (window.showSaveFilePicker) {
-            try {
-                const handle = await window.showSaveFilePicker({
-                    suggestedName: fileName,
-                    types: [{ description: 'JSON Backup File', accept: { 'application/json': ['.json'] } }]
-                });
-                const writable = await handle.createWritable();
-                await writable.write(jsonStr);
-                await writable.close();
-                alert('Backup ဖိုင် သိမ်းဆည်းပြီးပါပြီ။');
-                return;
-            } catch (err) {
-                if (err && err.name === 'AbortError') return;
-            }
-        }
+    async function copyBackupData() {
+        const area = document.getElementById('backup-json-area');
+        const jsonStr = JSON.stringify(buildBackupPayload(), null, 2);
+        if (area) area.value = jsonStr;
 
         try {
-            const file = new File([jsonStr], fileName, { type: 'application/json' });
-            if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                await navigator.share({ title: 'MM Daily Expense Tracker Backup', files: [file] });
-                return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(jsonStr);
+            } else {
+                throw new Error('Clipboard API unavailable');
             }
+            setBackupStatus(
+                currentLang === 'ENG'
+                    ? 'Backup JSON copied! Paste and save it in Note / Telegram.'
+                    : (currentLang === 'TH' ? 'คัดลอก Backup JSON แล้ว! วางเก็บไว้ใน Note / Telegram ได้เลย' : 'Backup JSON ကို Copy ကူးပြီးပါပြီ။ Note သို့မဟုတ် Telegram မှာ Paste ချပြီး သိမ်းထားပါ။')
+            );
         } catch (err) {
-            if (err && err.name === 'AbortError') return;
+            if (area) {
+                area.focus();
+                area.select();
+                document.execCommand('copy');
+            }
+            setBackupStatus(
+                currentLang === 'ENG'
+                    ? 'Backup JSON selected/copied! Save it in Note / Telegram.'
+                    : (currentLang === 'TH' ? 'เลือก/คัดลอก Backup JSON แล้ว! นำไปวางเก็บไว้ใน Note / Telegram' : 'Backup JSON ကို ရွေး/ကူးထားပါပြီ။ လိုအပ်ရင် Copy ထပ်နှိပ်ပြီး သိမ်းထားပါ။')
+            );
+        }
+    }
+
+    function restoreBackupData() {
+        const area = document.getElementById('backup-json-area');
+        if (!area) return;
+
+        const rawText = area.value.trim();
+        if (!rawText) {
+            setBackupStatus(
+                currentLang === 'ENG'
+                    ? 'Please paste your backup JSON text first.'
+                    : (currentLang === 'TH' ? 'กรุณาวางข้อความ Backup JSON ก่อน' : 'Restore လုပ်ရန် သိမ်းထားတဲ့ Backup JSON စာသားကို အရင် Paste ချပါ။'),
+                true
+            );
+            return;
         }
 
-        document.getElementById('backup-json-output').value = jsonStr;
-        document.getElementById('backup-text-modal').style.display = 'block';
+        let parsed;
+        try {
+            parsed = JSON.parse(rawText);
+        } catch (err) {
+            setBackupStatus(
+                currentLang === 'ENG'
+                    ? 'Invalid JSON format. Please check that the full text was pasted.'
+                    : (currentLang === 'TH' ? 'รูปแบบ JSON ไม่ถูกต้อง กรุณาตรวจสอบข้อความที่วาง' : 'JSON format မှားနေပါတယ်။ ကူးထားတဲ့ စာသား အစအဆုံး ပြည့်စုံမစုံ စစ်ပါ။'),
+                true
+            );
+            return;
+        }
+
+        if (!parsed || (!Array.isArray(parsed.expenses) && !Array.isArray(parsed.incomes))) {
+            setBackupStatus(
+                currentLang === 'ENG'
+                    ? 'This is not a valid MM Daily Expense Tracker backup.'
+                    : (currentLang === 'TH' ? 'ข้อมูลนี้ไม่ใช่ Backup ของ MM Daily Expense Tracker' : 'မှန်ကန်သော MM Daily Expense Tracker Backup JSON မဟုတ်ပါ။'),
+                true
+            );
+            return;
+        }
+
+        const confirmText = currentLang === 'ENG'
+            ? 'Replace current data with the pasted backup?'
+            : (currentLang === 'TH' ? 'ต้องการแทนที่ข้อมูลปัจจุบันด้วยข้อมูล Backup ที่วางใช่หรือไม่?' : 'လက်ရှိ ဖုန်းထဲက စာရင်းများကို Paste ချထားတဲ့ Backup နဲ့ အစားထိုး (Restore) မလား?');
+        if (!confirm(confirmText)) return;
+
+        expenses = Array.isArray(parsed.expenses) ? parsed.expenses : [];
+        incomes = Array.isArray(parsed.incomes) ? parsed.incomes : [];
+        if (parsed.broker100kRate) broker100kRate = parsed.broker100kRate;
+        if (parsed.customUsdToMmk) {
+            customUsdToMmk = parsed.customUsdToMmk;
+            localStorage.setItem('dailyTrackerCustomUsdMmk', String(customUsdToMmk));
+            const mmkInput = document.getElementById('custom-usd-mmk-rate');
+            if (mmkInput) mmkInput.value = customUsdToMmk;
+        }
+        if (parsed.globalPerUsd) {
+            globalPerUsd = { ...globalPerUsd, ...parsed.globalPerUsd, MMK: customUsdToMmk };
+        }
+        if (parsed.countryMode && COUNTRY_MODES[parsed.countryMode]) {
+            currentCountryCode = parsed.countryMode;
+            localStorage.setItem('dailyTrackerCountry', currentCountryCode);
+            document.querySelectorAll('.country-pop-item').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-country') === currentCountryCode);
+            });
+            populateCurrencyDropdowns();
+            applyLanguageUI();
+        }
+
+        localStorage.setItem('dailyTrackerExpenses', JSON.stringify(expenses));
+        localStorage.setItem('dailyTrackerIncomes', JSON.stringify(incomes));
+        localStorage.setItem('dailyTrackerBroker100k', JSON.stringify(broker100kRate));
+        localStorage.setItem('dailyTrackerGlobalRates', JSON.stringify(globalPerUsd));
+
+        const rate100kInput = document.getElementById('rate-100k-foreign');
+        if (rate100kInput) rate100kInput.value = broker100kRate.value || "";
+
+        renderAllViews();
+        window.syncToCloud?.(expenses, incomes);
+
+        setBackupStatus(
+            currentLang === 'ENG'
+                ? `Restore successful! (${expenses.length} expenses, ${incomes.length} incomes)`
+                : (currentLang === 'TH' ? `กู้คืนข้อมูลสำเร็จ! (รายจ่าย ${expenses.length}, รายรับ ${incomes.length})` : `Backup ပြန်ထည့်ပြီးပါပြီ။ (ထွက်ငွေ ${expenses.length} ခု၊ ဝင်ငွေ ${incomes.length} ခု)`)
+        );
     }
 
-    function copyBackupText() {
-        const textarea = document.getElementById('backup-json-output');
-        textarea.select();
-        navigator.clipboard?.writeText(textarea.value);
-        alert('Backup စာသားကို Copy ကူးပြီးပါပြီ။');
-    }
-
-    function importBackupData(event) {
-        const file = event.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            try {
-                const parsed = JSON.parse(e.target.result);
-                if (!parsed || (!Array.isArray(parsed.expenses) && !Array.isArray(parsed.incomes))) {
-                    alert('မှန်ကန်သော Backup JSON ဖိုင် မဟုတ်ပါ။');
-                    return;
-                }
-                if (!confirm('လက်ရှိ စာရင်းများကို Backup ဖိုင်ဖြင့် အစားထိုးမည်လား?')) return;
-
-                expenses = Array.isArray(parsed.expenses) ? parsed.expenses : [];
-                incomes = Array.isArray(parsed.incomes) ? parsed.incomes : [];
-                if (parsed.broker100kRate) broker100kRate = parsed.broker100kRate;
-                if (parsed.customUsdToMmk) {
-                    customUsdToMmk = parsed.customUsdToMmk;
-                    localStorage.setItem('dailyTrackerCustomUsdMmk', String(customUsdToMmk));
-                    const mmkInput = document.getElementById('custom-usd-mmk-rate');
-                    if (mmkInput) mmkInput.value = customUsdToMmk;
-                }
-                if (parsed.globalPerUsd) {
-                    globalPerUsd = { ...globalPerUsd, ...parsed.globalPerUsd, MMK: customUsdToMmk };
-                }
-
-                localStorage.setItem('dailyTrackerExpenses', JSON.stringify(expenses));
-                localStorage.setItem('dailyTrackerIncomes', JSON.stringify(incomes));
-                localStorage.setItem('dailyTrackerBroker100k', JSON.stringify(broker100kRate));
-                localStorage.setItem('dailyTrackerGlobalRates', JSON.stringify(globalPerUsd));
-
-                document.getElementById('rate-100k-foreign').value = broker100kRate.value || "";
-                renderAllViews();
-                window.syncToCloud?.(expenses, incomes);
-                alert('Backup စာရင်းများကို ပြန်ထည့်ပြီးပါပြီ။');
-            } catch (err) {
-                alert('ဖိုင်ဖတ်ရာတွင် အမှားရှိနေပါသည်။');
-            }
-            event.target.value = '';
-        };
-        reader.readAsText(file);
+    function clearBackupBox() {
+        const area = document.getElementById('backup-json-area');
+        if (area) area.value = '';
+        setBackupStatus(
+            currentLang === 'ENG'
+                ? 'Box cleared.'
+                : (currentLang === 'TH' ? 'ล้างช่องข้อความแล้ว' : 'အကွက်ကို ရှင်းလင်းပြီးပါပြီ။')
+        );
     }
 
     function applySectionTheme(tabId) {
@@ -3619,16 +3662,11 @@
 
     function polarToCartesian(cx, cy, r, angleDeg) {
         const rad = ((angleDeg - 90) * Math.PI) / 180;
-        return {
-            x: cx + r * Math.cos(rad),
-            y: cy + r * Math.sin(rad)
-        };
+        return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
     }
 
     function describePieSlice(cx, cy, r, startAngle, endAngle) {
-        if (endAngle - startAngle >= 359.99) {
-            endAngle = startAngle + 359.99;
-        }
+        if (endAngle - startAngle >= 359.99) endAngle = startAngle + 359.99;
         const p1 = polarToCartesian(cx, cy, r, endAngle);
         const p2 = polarToCartesian(cx, cy, r, startAngle);
         const largeArc = endAngle - startAngle > 180 ? 1 : 0;
