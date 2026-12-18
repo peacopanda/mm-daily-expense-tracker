@@ -1492,87 +1492,6 @@
             color: var(--sec-accent);
         }
 
-        .unified-contact-box {
-            margin-top: 14px;
-            padding: 14px;
-            border-radius: 16px;
-            background: #f8fafc;
-            border: 1px solid rgba(15, 23, 42, 0.12);
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .contact-box-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-size: 0.9rem;
-            font-weight: 700;
-            color: var(--text-main);
-        }
-
-        .contact-channel-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding: 10px 12px;
-            border-radius: 12px;
-            background: #ffffff;
-            border: 1px solid rgba(15, 23, 42, 0.08);
-            text-decoration: none;
-            color: var(--text-main);
-        }
-
-        .contact-channel-left {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            min-width: 0;
-        }
-
-        .contact-badge-ico {
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1rem;
-            color: #ffffff;
-            flex-shrink: 0;
-        }
-
-        .ico-mail { background: #0284c7; }
-        .ico-line { background: #06c755; }
-        .ico-tg { background: #229ed9; }
-
-        .contact-channel-title {
-            font-size: 0.84rem;
-            font-weight: 700;
-            color: var(--text-main);
-        }
-
-        .contact-channel-val {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            font-weight: 600;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .contact-open-pill {
-            font-size: 0.74rem;
-            font-weight: 700;
-            padding: 4px 9px;
-            border-radius: 999px;
-            background: #f1f5f9;
-            color: #334155;
-            flex-shrink: 0;
-        }
-
         /* Fixed Bottom Menu Tabs */
         .bottom-menu-bar {
             position: fixed;
@@ -2226,47 +2145,7 @@
             <p id="about-box-desc" style="color:var(--text-muted); font-size:0.92rem;">
                 နေ့စဉ် ဝင်ငွေ၊ ထွက်ငွေနှင့် လက်ကျန်ငွေများကို လွယ်ကူစွာ မှတ်သားတွက်ချက်နိုင်ပြီး ငွေသား၊ Mobile Banking၊ ဘဏ်အကောင့်၊ Card / အခြား ပေးချေမှုနည်းလမ်းများနှင့် THB / MMK / SGD / MYR / USD ငွေလဲနှုန်းများကိုပါ တစ်နေရာတည်း ကြည့်ရှုနိုင်သော App ဖြစ်ပါသည်။
             </p>
-
-            <div class="unified-contact-box">
-                <div class="contact-box-header">
-                    <span id="contact-box-title">📬 ဆက်သွယ်ရန် (Peaco Paing)</span>
-                    <span class="badge">Direct</span>
-                </div>
-
-                <a class="contact-channel-row" href="mailto:aungthetpaing.peaco@gmail.com">
-                    <div class="contact-channel-left">
-                        <span class="contact-badge-ico ico-mail">✉️</span>
-                        <div style="min-width:0;">
-                            <div class="contact-channel-title">Email</div>
-                            <div class="contact-channel-val">aungthetpaing.peaco@gmail.com</div>
-                        </div>
-                    </div>
-                    <span class="contact-open-pill">Mail ↗</span>
-                </a>
-
-                <a class="contact-channel-row" href="https://line.me/ti/p/~atp.peaco" target="_blank" rel="noopener noreferrer">
-                    <div class="contact-channel-left">
-                        <span class="contact-badge-ico ico-line">💬</span>
-                        <div style="min-width:0;">
-                            <div class="contact-channel-title">LINE ID</div>
-                            <div class="contact-channel-val">atp.peaco</div>
-                        </div>
-                    </div>
-                    <span class="contact-open-pill">LINE ↗</span>
-                </a>
-
-                <a class="contact-channel-row" href="https://t.me/+660660078542" target="_blank" rel="noopener noreferrer">
-                    <div class="contact-channel-left">
-                        <span class="contact-badge-ico ico-tg">✈️</span>
-                        <div style="min-width:0;">
-                            <div class="contact-channel-title">Telegram</div>
-                            <div class="contact-channel-val">+660660078542</div>
-                        </div>
-                    </div>
-                    <span class="contact-open-pill">Telegram ↗</span>
-                </a>
-            </div>
-        </div>
+</div>
     </div>
 
 </div>
@@ -2297,9 +2176,6 @@
 
 <script>
     const CREATOR_NAME = "Peaco Paing";
-    const CONTACT_EMAIL = "aungthetpaing.peaco@gmail.com";
-    const CONTACT_LINE_ID = "atp.peaco";
-    const CONTACT_TELEGRAM_PHONE = "+660660078542";
 
     /* Country & Base Currency Profiles */
     const COUNTRY_MODES = {
@@ -2546,7 +2422,6 @@
             drawerReset: "🗑️ Clear Data / Reset",
             aboutHeading: "ℹ️ ငွေစာရင်း (MM Daily Expense Tracker) အကြောင်း",
             aboutTapHint: "အသေးစိတ် ကြည့်ရှုရန် နှိပ်ပါ",
-            contactBoxTitle: "📬 ဆက်သွယ်ရန် (Peaco Paing)",
             ledgerIncomeLabel: "💰 စုစုပေါင်း ဝင်ငွေ",
             ledgerExpenseLabel: "💸 စုစုပေါင်း ထွက်ငွေ",
             btnQuickIncome: "+ ဝင်ငွေထည့်ရန်",
@@ -2619,7 +2494,6 @@
             drawerReset: "🗑️ Clear Data / Reset",
             aboutHeading: "ℹ️ ငွေစာရင်း (MM Daily Expense Tracker) အကြောင်း",
             aboutTapHint: "แตะเพื่อดูรายละเอียด",
-            contactBoxTitle: "📬 ช่องทางติดต่อ (Peaco Paing)",
             ledgerIncomeLabel: "💰 รายรับทั้งหมด",
             ledgerExpenseLabel: "💸 รายจ่ายทั้งหมด",
             btnQuickIncome: "+ เพิ่มรายรับ",
@@ -2692,7 +2566,6 @@
             drawerReset: "🗑️ Clear Data / Reset",
             aboutHeading: "ℹ️ About MM Daily Expense Tracker",
             aboutTapHint: "Tap to view details",
-            contactBoxTitle: "📬 Contact (Peaco Paing)",
             ledgerIncomeLabel: "💰 Total Income",
             ledgerExpenseLabel: "💸 Total Expenses",
             btnQuickIncome: "+ Add Income",
@@ -2866,7 +2739,6 @@
 
         document.getElementById('about-heading-text').innerHTML = `<span>${t.aboutHeading}</span><span>›</span>`;
         document.getElementById('about-tap-hint').innerText = t.aboutTapHint;
-        document.getElementById('contact-box-title').innerText = t.contactBoxTitle;
 
         document.getElementById('ledger-income-label').innerText = t.ledgerIncomeLabel;
         document.getElementById('ledger-expense-label').innerText = t.ledgerExpenseLabel;
@@ -3178,9 +3050,6 @@
             app: "MM Daily Expense Tracker",
             version: 1,
             creator: CREATOR_NAME,
-            contact: CONTACT_EMAIL,
-            line: CONTACT_LINE_ID,
-            telegram: CONTACT_TELEGRAM_PHONE,
             countryMode: currentCountryCode,
             exportedAt: new Date().toISOString(),
             expenses,
